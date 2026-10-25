@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 const id = z.string().uuid();
 const identifier = z.string().min(1).max(200);
-export const exportProvider = z.enum(['jira', 'linear', 'asana', 'trello', 'notion', 'clickup', 'github', 'basecamp']);
+export const exportProvider = z.enum(['jira', 'linear', 'asana', 'trello', 'notion', 'clickup', 'github', 'basecamp', 'monday']);
 export const fileReviewInput = z.object({
   jobId: id.describe('Completed MCP Auto Review or visual comparison job ID'),
   findingIndexes: z.array(z.number().int().min(0)).min(1).max(50).describe('Zero-based indexes in result.findings (Auto Review) or result.diffs (comparison). Only explicitly selected findings are filed.'),

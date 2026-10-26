@@ -34,10 +34,10 @@ export const createCommentTool = {
     return request(`/issues/${encodeURIComponent(issueId)}/comments`, 'POST', { ...body, mentionedUserIds: body.mentionedUserIds ?? [] }, requestId);
   },
 };
-const updateInput = z.object({ issueId: issueIdentifier, commentId, content: z.string().min(1).max(5000).describe('Replacement comment text'), mentionedUserIds: mentions });
+const updateInput = z.object({ issueId: issueIdentifier, commentId, content: z.string().max(5000).describe('Replacement comment text; may be empty only when an attached file remains'), mentionedUserIds: mentions });
 export const updateCommentTool = {
   name: 'update_comment',
-  description: 'Edit your own native comment text and mention list. Audience and attached files stay unchanged. Supply the complete mention list, including retained mentions.',
+  description: 'Edit your own native comment text and mention list. Empty text is allowed only when an attached file remains. Audience and attached files stay unchanged. Supply the complete mention list, including retained mentions.',
   inputSchema: updateInput,
   handler({ issueId, commentId, ...body }: z.infer<typeof updateInput>) { return request(`/issues/${encodeURIComponent(issueId)}/comments/${commentId}`, 'PATCH', body); },
 };

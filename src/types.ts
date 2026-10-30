@@ -89,7 +89,7 @@ export const ListIssuesInput = z.object({
   status: oneOrMany(status).optional().describe('One or more statuses; combines with state'),
   severity: oneOrMany(severity).optional().describe('One or more severities'),
   type: oneOrMany(issueType).optional().describe('One or more issue types'),
-  labelIds: z.array(z.union([z.string().uuid(), z.literal('unlabeled')])).optional().describe('Match any selected label, or unlabeled'),
+  labelIds: z.array(z.union([z.string().uuid(), z.literal('unlabeled')])).optional().describe('Match any selected tag, or use unlabeled for issues with no tags'),
   assigneeId: z.union([z.string().uuid(), z.literal('unassigned'), z.literal('me')]).optional().describe('Filter by teammate userId, me, or unassigned'),
   createdById: z.union([z.string().uuid(), z.literal('me')]).optional().describe('Filter by creator userId or me'),
   state: z.enum(['all', 'active', 'finished', 'ignored']).optional().describe('Default all. Active means open/in-progress and not ignored. Finished means resolved/verified/closed and not ignored. Ignored is separate from status.'),

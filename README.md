@@ -6,7 +6,7 @@
 [![license](https://img.shields.io/npm/l/@overlayqa/mcp?color=3468F8)](https://www.npmjs.com/package/@overlayqa/mcp)
 [![MCP](https://img.shields.io/badge/MCP-compatible-3468F8)](https://modelcontextprotocol.io)
 
-**OverlayQA MCP is a Model Context Protocol server that gives your AI coding agent accessibility and design-QA superpowers.** Ask Claude Code, Cursor, or Windsurf to audit any URL for WCAG and color-contrast issues, then read, assign, discuss, label and resolve issues in your OverlayQA projects without leaving your editor.
+**OverlayQA MCP is a Model Context Protocol server that gives your AI coding agent accessibility and design-QA superpowers.** Ask Claude Code, Cursor, or Windsurf to audit any URL for WCAG and color-contrast issues, then read, assign, discuss, tag and resolve issues in your OverlayQA projects without leaving your editor.
 
 ```
 You:   Scan staging.acme.com for accessibility issues, then open issues for the criticals.
@@ -54,15 +54,15 @@ Tools your agent can call. Each is written so the model picks the right one from
 |------|-------------|
 | `scan_and_create_issues` | Scan a URL and auto-create an issue for every violation above a severity threshold. |
 | `create_issue` | File a QA issue with title, severity, type, description and optional assignee. |
-| `list_issues` | Page through issues filtered by status, severity, type, labels, assignee, creator, page, creation time, or active/finished/ignored state. Each issue says who filed it and whether it still needs a reply. |
+| `list_issues` | Page through issues filtered by status, severity, type, tags, assignee, creator, page, creation time, or active/finished/ignored state. Each issue says who filed it and whether it still needs a reply. |
 | `update_issue` | Edit supplied issue fields, assignment, ignored state or status. Takes a UUID or display id such as OQ-12. |
 | `create_project` | Create a project for a site URL. |
 | `list_projects` | List all projects on your team. |
-| `list_labels` | Read the workspace label library, assigned labels, and your permissions. |
-| `create_label` | Create a reusable workspace label. |
-| `set_issue_label` | Apply or remove one label without changing issue text or other labels. |
-| `rename_label` | Rename a workspace label (owner/admin). |
-| `delete_label` | Delete a workspace label and its assignments; keep the issues (owner/admin). |
+| `list_labels` | Read the workspace tag library, assigned tags, and your permissions. |
+| `create_label` | Create a reusable workspace tag. |
+| `set_issue_label` | Apply or remove one tag without changing issue text or other tags. |
+| `rename_label` | Rename a workspace tag (owner/admin). |
+| `delete_label` | Delete a workspace tag and its assignments; keep the issues (owner/admin). |
 
 **AI review workflows**
 | Tool | What it does |
@@ -125,9 +125,11 @@ The MCP server is one way into OverlayQA. The **[Chrome extension](https://chrom
 
 MIT
 
-### Custom issue labels
+### Custom issue tags
 
-Use `list_labels` with a project UUID to see that workspace's labels and your permissions. `create_label` creates a reusable label; `set_issue_label` applies or removes it from one issue without changing its other labels or text. Workspace owners and admins can use `rename_label` and `delete_label`; deletion removes the label's assignments, not its issues. `list_issues` accepts `labelIds` (match any), including `unlabeled`. Shared reports preserve the names present when shared.
+The product calls these tags. Tool names and fields containing `label` keep their existing identifiers for compatibility.
+
+Use `list_labels` with a project UUID to see that workspace's tags and your permissions. `create_label` creates a reusable tag; `set_issue_label` applies or removes it from one issue without changing its other tags or text. Workspace owners and admins can use `rename_label` and `delete_label`; deletion removes the tag's assignments, not its issues. `list_issues` accepts `labelIds` (match any), including `unlabeled`. Shared reports preserve the names present when shared.
 
 Local verification can set `OVERLAYQA_API_BASE` and an isolated `OVERLAYQA_AUTH_FILE`; neither changes the default production endpoint or normal saved login.
 
@@ -138,8 +140,8 @@ Requires the matching issue-parity API deployment. Existing scans and status upd
 
 | Tool | What it does |
 | --- | --- |
-| `get_issue` | Read description, ownership, labels, ignored state, screenshots, captured element/CSS, viewport evidence, and the issue's comments. |
-| `list_issues` | Filter by one or more statuses, severities or types; labels; assignee (`me`, `unassigned`, or user ID); creator; and active/finished/ignored state. Follow `hasMore` with the next `page`. |
+| `get_issue` | Read description, ownership, tags, ignored state, screenshots, captured element/CSS, viewport evidence, and the issue's comments. |
+| `list_issues` | Filter by one or more statuses, severities or types; tags; assignee (`me`, `unassigned`, or user ID); creator; and active/finished/ignored state. Follow `hasMore` with the next `page`. |
 | `list_project_members` | Find teammate user IDs for assignment and mentions in a readable project's workspace. |
 | `create_issue` | Choose an assignee, use `null` for Unassigned, or omit to assign to yourself. Default type is General. |
 | `update_issue` | Change any supplied title, description, severity, type, status, assignee or ignored flag. Omitted fields remain unchanged. Ignoring never resolves an issue. Setting verified records a status; it does not run a scan. |
@@ -155,7 +157,7 @@ For mentions, use `@[userId]` in the text and include the same ID in `mentionedU
 
 To poll for new feedback, pass `createdAfter` with the `createdAt` of the newest issue you have already seen (an ISO-8601 time with a zone, such as `2026-10-05T22:00:00Z`); only issues created after it come back. `pageUrl` narrows the list to one page and ignores the query string. Each listed issue carries `source` (`client` means a reviewer filed it on a share link), `commentCount`, `lastCommentAt` and `lastCommentBy` (`reviewer` or `team`), so an issue still needs a reply when `source` is `client` and `commentCount` is 0, or `lastCommentBy` is `reviewer`. If the server has not been updated for a filter yet, the tool answers `FILTER_NOT_SUPPORTED` instead of an unfiltered list.
 
-The label tools listed above were included in 0.3.0. The later review workflows, client review tools and scheduled reviews are described below and require their matching server updates. Saved-design discovery is not included.
+The tag tools listed above were included in 0.3.0. The later review workflows, client review tools and scheduled reviews are described below and require their matching server updates. Saved-design discovery is not included.
 
 ### Verify before release
 

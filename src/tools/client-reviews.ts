@@ -42,14 +42,14 @@ async function request(path: string, method = 'GET', body?: unknown) {
 export const listClientReviewsTool = {
   name: 'list_client_reviews',
   annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-  description: 'List a project’s client review links, share URLs, titles, capture status, expiry, visits, comments, doneReviewers and clients. Each client includes invitedAt, inviteFailed, lastReminderAt, done, commented and unsubscribed. Done reviewing means that reviewer finished giving feedback, not that issues are fixed or that every client is done. invitationsEnabled reports the delivery switch; reminders follow the existing automatic schedule.',
+  description: 'List a project’s client review links, share URLs, titles, capture status, expiry, visits, comments, doneReviewers and clients. Each client includes invitedAt, inviteFailed, invitePending, inviteUnconfirmed, lastReminderAt, done, commented and unsubscribed. Done reviewing means that reviewer finished giving feedback, not that issues are fixed or that every client is done. invitationsEnabled reports the delivery switch; reminders follow the existing automatic schedule.',
   inputSchema: listClientReviewsInput,
   handler: ({ projectId }: z.infer<typeof listClientReviewsInput>) => request(`/client-reviews/project/${projectId}`),
 };
 export const createClientReviewTool = {
   name: 'create_client_review',
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
-  description: 'Create a public client review link for a website in a writable project, optionally with a title, client emails, welcome note and private guest comments. Snapshot mode starts asynchronous capture; read list_client_reviews for readiness. New client emails may receive an invitation and automatic day 3/7/10 reminders. Requires explicit intent to share and, when emails are supplied, invite those people. If invitationsEnabled is false, addresses are saved but not sent and may be invited when delivery is enabled. Inspect invites for per-address sent/skipped results. After a lost response, list links before creating again to avoid duplicates.',
+  description: 'Create a public client review link for a website in a writable project, optionally with a title, client emails, welcome note and private guest comments. Snapshot mode starts asynchronous capture; read list_client_reviews for readiness. New client emails may receive an invitation and automatic day 3/7/10 reminders. Requires explicit intent to share and, when emails are supplied, invite those people. If invitationsEnabled is false, addresses are saved but not sent and may be invited when delivery is enabled. Inspect invites for per-address sent/skipped/pending results. Pending means the invitation is queued; do not send a duplicate while the initial saved page or delivery confirmation is pending. After a lost response, list links before creating again to avoid duplicates.',
   inputSchema: createClientReviewInput,
   handler: (body: z.infer<typeof createClientReviewInput>) => request('/client-reviews', 'POST', body),
 };

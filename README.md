@@ -147,9 +147,11 @@ Local verification can set `OVERLAYQA_API_BASE` and an isolated `OVERLAYQA_AUTH_
 | `list_comments` | Read the discussion, audience, mentions and attachment metadata. |
 | `create_comment` | Post with explicit `internal` (Team only) or `public` (Team and clients) audience, mentions, and optional PNG/JPG/PDF/MP4/WebM files. |
 | `update_comment` / `delete_comment` | Edit or delete your own native comments. Edits preserve audience and files; clear the text only while an attached file remains. |
-| `get_comment_attachment` | Read a native comment file as filename and base64 bytes under the issue's access rules. |
+| `get_comment_attachment` | Read a native comment file in parts of up to 2 MiB under the issue's access rules. |
 
 For mentions, use `@[userId]` in the text and include the same ID in `mentionedUserIds`. Comment creation requires a UUID `requestId`: reuse it when retrying that same submission after a lost response, so a retry does not post twice. Attachments are base64 bytes with filename and MIME type, up to ten PNG/JPG/PDF/MP4/WebM files and 10 MiB total per comment. Recording attachments upload existing files; MCP does not start a browser recording. The product validates the actual bytes and file type before saving.
+
+For downloads, start `get_comment_attachment` at `offset: 0`. Decode each returned `base64` part separately, concatenate the bytes in order, and follow `nextOffset` until it is `null`. Check the assembled file against `totalBytes` and `sha256`. Small files fit in one response. Part reads require the matching server update; older clients receive an explicit update message for large files instead of truncated data. Reusing a comment request ID returns its original content and files; use `update_comment` to change text or a new request ID for another comment.
 
 `list_issues` defaults to all states for compatibility. Use `state: "active"` for open/in-progress issues that are not ignored. `finished` includes resolved/verified/closed issues that are not ignored; `ignored` selects the independent ignore flag. All supplied filters intersect. Pages start at 1 and contain up to 100 issues; an empty filtered page is not a complete-project result unless `hasMore` is false.
 

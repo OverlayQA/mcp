@@ -49,7 +49,18 @@ export const deleteCommentTool = {
 };
 export const getCommentAttachmentTool = {
   name: 'get_comment_attachment',
-  description: 'Read a native comment attachment as filename and base64 bytes. Uses the same issue permissions as reading comments. Attachment IDs come from list_comments.',
-  inputSchema: z.object({ issueId: issueIdentifier, commentId, attachmentId: z.string().uuid().describe('Attachment UUID from list_comments') }),
-  handler: ({ issueId, commentId, attachmentId }: { issueId: string; commentId: string; attachmentId: string }) => request(`/issues/${encodeURIComponent(issueId)}/comments/${commentId}/attachments/${attachmentId}`),
+  description: 'Read a native comment attachment using the issue’s read permissions. Returns up to 2 MiB as base64. Start at offset 0; decode each part separately and concatenate the bytes, following nextOffset until null. totalBytes and sha256 describe the whole file. Attachment IDs come from list_comments.',
+  inputSchema: z.object({ issueId: issueIdentifier, commentId, attachmentId: z.string().uuid().describe('Attachment UUID from list_comments'), offset: z.number().int().min(0).max(10 * 1024 * 1024).optional().describe('Byte offset from nextOffset; omit or use 0 for the first part') }),
+  async handler({ issueId, commentId, attachmentId, offset = 0 }: { issueId: string; commentId: string; attachmentId: string; offset?: number }) {
+    const result = await request(`/issues/${encodeURIComponent(issueId)}/comments/${commentId}/attachments/${attachmentId}?offset=${offset}`);
+    // An older API ignores offset and returns the whole file; never disconnect
+    // the editor by forwarding that oversized response or mislabel a later part.
+    if (!result.isError) {
+      const data = JSON.parse(result.content[0].text).data;
+      if (data?.offset === undefined && (offset > 0 || data?.base64?.length > Math.ceil(2 * 1024 * 1024 / 3) * 4)) {
+        return toolError('This API does not support large attachment parts yet. Update the OverlayQA server before reading this file through MCP.', 'SERVER_UPDATE_REQUIRED');
+      }
+    }
+    return result;
+  },
 };

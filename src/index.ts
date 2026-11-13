@@ -161,7 +161,8 @@ async function main(): Promise<void> {
     );
   }
 
-  const transport = new StdioServerTransport();
+  // Match the API's 10 MiB file budget after base64 encoding and JSON overhead.
+  const transport = new StdioServerTransport(process.stdin, process.stdout, { maxBufferSize: Math.ceil(10 * 1024 * 1024 * 4 / 3) + 64 * 1024 });
   await server.connect(transport);
 }
 

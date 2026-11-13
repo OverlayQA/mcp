@@ -53,3 +53,39 @@ test('recordings reach the product validator and refusal remains an error', asyn
   assert.equal(refused.isError, true);
   assert.match(payload(refused).error.message, /valid/);
 });
+
+test('a full-budget upload and multipart download keep the default MCP connection alive', async t => {
+  const bytes = Buffer.alloc(10 * 1024 * 1024, 123);
+  const partSize = 2 * 1024 * 1024;
+  const f = await startFixture(t, (req, res) => {
+    if (req.method === 'POST') {
+      assert.equal(Buffer.from(req.body.attachments[0].base64, 'base64').length, bytes.length);
+      return json(res, 201, { data: { id, attachments: [{ id, size: bytes.length }] } });
+    }
+    const offset = Number(new URL(req.path, f.apiBase).searchParams.get('offset'));
+    const end = Math.min(offset + partSize, bytes.length);
+    return json(res, 200, { data: { filename: 'recording.mp4', base64: bytes.subarray(offset, end).toString('base64'), offset, totalBytes: bytes.length, nextOffset: end < bytes.length ? end : null } });
+  });
+  const saved = await f.client.callTool({ name: 'create_comment', arguments: { issueId: id, requestId: id, content: '', visibility: 'internal', attachments: [{ filename: 'recording.mp4', contentType: 'video/mp4', base64: bytes.toString('base64') }] } });
+  assert.notEqual(saved.isError, true);
+  const parts = []; let offset = 0;
+  do {
+    const result = await f.client.callTool({ name: 'get_comment_attachment', arguments: { issueId: id, commentId: id, attachmentId: id, offset } });
+    assert.notEqual(result.isError, true);
+    const data = payload(result).data;
+    assert.equal(data.offset, offset);
+    parts.push(Buffer.from(data.base64, 'base64')); offset = data.nextOffset;
+  } while (offset !== null);
+  assert.deepEqual(Buffer.concat(parts), bytes);
+  assert.equal(parts.length, 5);
+  assert((await f.client.listTools()).tools.length > 0);
+});
+
+test('an older API cannot send an oversized download or repeat its first part as a later part', async t => {
+  const f = await startFixture(t, (_req, res) => json(res, 200, { data: { base64: Buffer.alloc(3 * 1024 * 1024).toString('base64') } }));
+  for (const offset of [0, 2 * 1024 * 1024]) {
+    const result = await f.client.callTool({ name: 'get_comment_attachment', arguments: { issueId: id, commentId: id, attachmentId: id, offset } });
+    assert.equal(result.isError, true); assert.match(payload(result).message, /does not support large attachment parts/);
+  }
+  assert((await f.client.listTools()).tools.length > 0);
+});

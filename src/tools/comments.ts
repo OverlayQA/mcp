@@ -4,10 +4,10 @@ import { request, toolError } from './request.js';
 
 const commentId = z.string().uuid().describe('Native comment UUID from list_comments');
 const mentions = z.array(z.string().uuid()).max(20).describe('Teammate userIds from list_project_members. In content, use @[userId] for each mention.');
-// Same product budget as shared/commentAttachments.ts: ten PNG/JPG/PDF files, 10 MiB total.
+// Same product budget as shared/commentAttachments.ts: ten files, 10 MiB total.
 const files = z.array(z.object({
-  filename: z.string().min(1).max(255).describe('Filename with .png, .jpg, .jpeg, or .pdf extension'),
-  contentType: z.enum(['image/png', 'image/jpeg', 'application/pdf']).describe('File MIME type'),
+  filename: z.string().min(1).max(255).describe('Filename with .png, .jpg, .jpeg, .pdf, .mp4 or .webm extension'),
+  contentType: z.enum(['image/png', 'image/jpeg', 'application/pdf', 'video/mp4', 'video/webm']).describe('File MIME type'),
   base64: z.string().min(1).max(Math.ceil(10 * 1024 * 1024 / 3) * 4).describe('Base64 file bytes, without a data URL prefix'),
 })).max(10).optional().describe('Optional attachments; at most 10 MiB total. Server validates file bytes.');
 const createInput = z.object({
@@ -27,7 +27,7 @@ export const listCommentsTool = {
 };
 export const createCommentTool = {
   name: 'create_comment',
-  description: 'Post a comment with explicit audience (Team only or Team and clients), optional teammate mentions and PNG/JPG/PDF files. Reuse requestId when retrying the same submission after a lost response.',
+  description: 'Post a comment with explicit audience (Team only or Team and clients), optional teammate mentions and PNG/JPG/PDF or MP4/WebM recording files, at most 10 MiB combined. Attaches an existing recording; does not record a browser tab. Reuse requestId when retrying the same submission after a lost response.',
   inputSchema: createInput,
   handler({ issueId, requestId, ...body }: z.infer<typeof createInput>) {
     if (!body.content.trim() && !body.attachments?.length) return Promise.resolve(toolError('Write a comment or attach a file.'));

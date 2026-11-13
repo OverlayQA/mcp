@@ -54,6 +54,9 @@ const calls = {
   create_client_review: { projectId: id, pageUrl, mode: 'live' },
   update_client_review: { reviewId: id, revoke: true },
   set_client_review_recipients: { reviewId: id, emails: [] },
+  list_client_review_versions: { reviewId: id },
+  get_client_review_version: { reviewId: id, versionId: id },
+  create_client_review_version: { reviewId: id, requestId: id, baseVersionId: null },
 };
 
 test('every advertised tool dispatches through the actual stdio entry point', async (t) => {

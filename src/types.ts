@@ -65,7 +65,7 @@ export const ScanAndCreateIssuesInput = z.object({
 
 export const CreateIssueInput = z.object({
   projectId: z.string().uuid().describe('Project to create the issue in'),
-  title: z.string().min(1).max(200).describe('Issue title'),
+  title: z.string().max(200).optional().describe('Optional issue title. Empty or placeholder titles use the issue context.'),
   severity: z
     .enum(['critical', 'high', 'medium', 'low'])
     .optional()
@@ -112,7 +112,7 @@ export const CreateProjectInput = z.object({
 export const UpdateIssueInput = z.object({
   issueId: issueIdentifier,
   status: status.optional().describe('New status; marking verified records a status, it does not run verification'),
-  title: z.string().min(1).max(200).optional().describe('Replacement title'),
+  title: z.string().max(200).optional().describe('Replacement title. Empty or placeholder titles preserve an existing meaningful title.'),
   description: z.string().optional().describe('Replacement description, or empty to clear'),
   severity: severity.optional().describe('New severity'),
   type: issueType.optional().describe('New issue type'),

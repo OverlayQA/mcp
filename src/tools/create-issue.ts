@@ -10,11 +10,11 @@ interface ToolResponse {
 export const createIssueTool = {
   name: 'create_issue',
   description:
-    'Create an issue in an OverlayQA project. Title is required; severity, type, and description default to medium / general / empty. Assignee defaults to you; pass null for Unassigned.',
+    'Create an issue in an OverlayQA project. Title is optional; severity, type, and description default to medium / general / empty. Assignee defaults to you; pass null for Unassigned. This does not capture a screenshot or scan a page.',
   inputSchema: CreateIssueInput,
   async handler(input: {
     projectId: string;
-    title: string;
+    title?: string;
     severity?: string;
     type?: string;
     description?: string;

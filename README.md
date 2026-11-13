@@ -40,7 +40,7 @@ Any MCP-compatible client works the same way. On first run a browser tab opens t
 
 ## Tools
 
-Tools your agent can call. Each is written so the model picks the right one from natural language.
+The 0.8.0 client exposes 45 tools, listed below. Server rollout settings and your permissions determine which operations are available.
 
 **Audit**
 | Tool | What it does |
@@ -53,7 +53,7 @@ Tools your agent can call. Each is written so the model picks the right one from
 | Tool | What it does |
 |------|-------------|
 | `scan_and_create_issues` | Scan a URL and auto-create an issue for every violation above a severity threshold. |
-| `create_issue` | File a QA issue with title, severity, type, description and optional assignee. |
+| `create_issue` | File a QA issue with optional title, severity, type, description and assignee. An omitted title uses the issue context. |
 | `list_issues` | Page through issues filtered by status, severity, type, tags, assignee, creator, page, creation time, or active/finished/ignored state. Each issue says who filed it and whether it still needs a reply. |
 | `update_issue` | Edit supplied issue fields, assignment, ignored state or status. Takes a UUID or display id such as OQ-12. |
 | `create_project` | Create a project for a site URL. |
@@ -134,24 +134,22 @@ Use `list_labels` with a project UUID to see that workspace's tags and your perm
 Local verification can set `OVERLAYQA_API_BASE` and an isolated `OVERLAYQA_AUTH_FILE`; neither changes the default production endpoint or normal saved login.
 
 
-## Issue management in 0.3.0
-
-Requires the matching issue-parity API deployment. Existing scans and status updates remain compatible with 0.2.0.
+## Issue details and discussion
 
 | Tool | What it does |
 | --- | --- |
-| `get_issue` | Read description, ownership, tags, ignored state, screenshots, captured element/CSS, viewport evidence, and the issue's comments. |
+| `get_issue` | Read description, ownership, tags, ignored state, screenshots, captured element/CSS, viewport evidence, comments, saved AI analysis and the latest verification. Reading saved analysis does not run AI. |
 | `list_issues` | Filter by one or more statuses, severities or types; tags; assignee (`me`, `unassigned`, or user ID); creator; and active/finished/ignored state. Follow `hasMore` with the next `page`. |
 | `list_project_members` | Find teammate user IDs for assignment and mentions in a readable project's workspace. |
 | `create_issue` | Choose an assignee, use `null` for Unassigned, or omit to assign to yourself. Default type is General. |
 | `update_issue` | Change any supplied title, description, severity, type, status, assignee or ignored flag. Omitted fields remain unchanged. Ignoring never resolves an issue. Setting verified records a status; it does not run a scan. |
 | `move_issue` | Move by stable issue UUID into another writable project in the same workspace; retain comments and evidence. Read the returned display ID afterward. |
 | `list_comments` | Read the discussion, audience, mentions and attachment metadata. |
-| `create_comment` | Post with explicit `internal` (Team only) or `public` (Team and clients) audience, mentions, and optional PNG/JPG/PDF files. |
-| `update_comment` / `delete_comment` | Edit or delete your own native comments. Edits preserve audience and files. |
+| `create_comment` | Post with explicit `internal` (Team only) or `public` (Team and clients) audience, mentions, and optional PNG/JPG/PDF/MP4/WebM files. |
+| `update_comment` / `delete_comment` | Edit or delete your own native comments. Edits preserve audience and files; clear the text only while an attached file remains. |
 | `get_comment_attachment` | Read a native comment file as filename and base64 bytes under the issue's access rules. |
 
-For mentions, use `@[userId]` in the text and include the same ID in `mentionedUserIds`. Comment creation requires a UUID `requestId`: reuse it when retrying that same submission after a lost response, so a retry does not post twice. Attachments are base64 bytes with filename and MIME type, up to ten PNG/JPG/PDF files and 10 MiB total per comment.
+For mentions, use `@[userId]` in the text and include the same ID in `mentionedUserIds`. Comment creation requires a UUID `requestId`: reuse it when retrying that same submission after a lost response, so a retry does not post twice. Attachments are base64 bytes with filename and MIME type, up to ten PNG/JPG/PDF/MP4/WebM files and 10 MiB total per comment. Recording attachments upload existing files; MCP does not start a browser recording. The product validates the actual bytes and file type before saving.
 
 `list_issues` defaults to all states for compatibility. Use `state: "active"` for open/in-progress issues that are not ignored. `finished` includes resolved/verified/closed issues that are not ignored; `ignored` selects the independent ignore flag. All supplied filters intersect. Pages start at 1 and contain up to 100 issues; an empty filtered page is not a complete-project result unless `hasMore` is false.
 
@@ -168,7 +166,7 @@ MCP_PARITY_API=http://127.0.0.1:3241 MCP_SERVER_ENV=/path/to/server/.env npm run
 MCP_PARITY_API=https://api.overlayqa.com npm run test:issues-live
 ```
 
-Release order: deploy and verify the server endpoints, then publish npm 0.3.0 and update the MCP registry. A local build or version bump is not a publication.
+Release order: deploy and verify the matching server endpoints, then publish npm 0.8.0 and update the MCP registry. A local build or version bump is not a publication.
 
 ### Verify a deployed fix
 
@@ -182,7 +180,7 @@ The result contains a saved check ID, verdict, explanation, confidence, after-sc
 
 These additions need the matching server deployment before the client release. Both local and hosted MCP offer verification and saved history; hosted verification needs scan and write permission. This change does not enable verification in production.
 
-### Client review links and progress (next release)
+### Client review links, versions and progress
 
 These tools require the matching server deployment before publishing this client. The guest-options database migration must be applied before deploying that server. They are available on local and hosted MCP connections and use the app's project permissions.
 
@@ -192,6 +190,11 @@ These tools require the matching server deployment before publishing this client
 | `create_client_review` | Create a live or snapshot review link, optionally with a title, client email addresses, a welcome note and private guest comments. Snapshot capture finishes asynchronously; read the list for readiness. |
 | `update_client_review` | Revoke or restore a link, change its expiry, or change responsive previews. |
 | `set_client_review_recipients` | Replace the complete client email list. Retained addresses keep their history; removed addresses stop reminders. An empty list removes all recipients while preserving the link. |
+| `list_client_review_versions` | Read saved versions of a client review and their capture state. |
+| `get_client_review_version` | Read one saved version and its page evidence by version UUID. |
+| `create_client_review_version` | Capture the next version after an explicit request, preserving the link and previous feedback. |
+
+Version capture requires a new UUID `requestId` and the current `baseVersionId` from the version list (`null` only when no saved version exists). Reuse both values and the same optional `name` after a lost response. The server refuses a stale base rather than replacing a newer version. Read the version until capture finishes; creating a version does not mean it is ready. These tools require the server's client-review versions rollout setting.
 
 Creating a public link requires the user's intent to share. Adding email addresses requires their intent to invite those people. A new address may receive an invitation and automatic day 3/7/10 reminders. Read `invitationsEnabled` and the returned per-address `invites`: when delivery is off, addresses are saved with `sent: false, skipped: true` and may be invited after it is enabled. One failed invitation does not undo the link or successful invitations.
 
@@ -211,6 +214,6 @@ These tools require the matching server update. `create_review_issues` shares th
 | `list_export_connections`, `list_export_destinations` | Discover connected trackers and explicit destinations. Omit `collection` to see the provider's available collections and required inputs. |
 | `export_issues`, `get_issue_export_status` | Export existing issues with their evidence and read saved delivery/sync state. Inspect every result; partial attachments and pending work are not success. |
 
-Exports support Jira, Linear, Asana, Trello, Notion, ClickUp, GitHub and Basecamp through the product's existing adapters. Destination fields are required; the client never chooses the first project or list. Notion lists the database retained at connection, without arbitrary database search. An already-exported issue keeps its original destination. Images, discussion, and supported field synchronization follow the same provider limits as the app; a stored sync timestamp is not proof of a fresh round trip.
+Exports support Jira, Linear, Asana, Trello, Notion, ClickUp, GitHub, Basecamp and Monday.com through the product's existing adapters. Destination fields are required; the client never chooses the first project or list. Notion lists the database retained at connection, without arbitrary database search. An already-exported issue keeps its original destination. Images, discussion, and supported field synchronization follow the same provider limits as the app; a stored sync timestamp is not proof of a fresh round trip.
 
 Example: call `list_export_destinations` with `{ "provider": "trello" }`, then list `boards` and `lists` for the chosen board. Pass both `boardId` and `listId` in `export_issues.destination`. Scheduling future scans and sharing issues require the user's request. After uncertain results, read saved state before starting new work.

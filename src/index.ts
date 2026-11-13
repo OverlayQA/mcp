@@ -52,7 +52,7 @@ import { updateIssueTool } from './tools/update-issue.js';
 import { verifyIssueTool, getIssueVerificationsTool } from './tools/verification.js';
 import { getIssueTool, listProjectMembersTool, moveIssueTool } from './tools/issue-context.js';
 import { listCommentsTool, createCommentTool, updateCommentTool, deleteCommentTool, getCommentAttachmentTool } from './tools/comments.js';
-import { listClientReviewsTool, createClientReviewTool, updateClientReviewTool, setClientReviewRecipientsTool } from './tools/client-reviews.js';
+import { listClientReviewsTool, createClientReviewTool, updateClientReviewTool, setClientReviewRecipientsTool, listClientReviewVersionsTool, getClientReviewVersionTool, createClientReviewVersionTool } from './tools/client-reviews.js';
 
 /**
  * Each tool file declares its own concrete input schema and handler
@@ -78,6 +78,7 @@ const ALL_TOOLS = (
     listProjectsTool,
     createProjectTool,
     listClientReviewsTool, createClientReviewTool, updateClientReviewTool, setClientReviewRecipientsTool,
+    listClientReviewVersionsTool, getClientReviewVersionTool, createClientReviewVersionTool,
   ] as unknown as RawTool[]
 ).map(wrapTool);
 

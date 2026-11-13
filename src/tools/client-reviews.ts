@@ -16,7 +16,7 @@ export const createClientReviewInput = z.object({
   mode: z.enum(['live', 'snapshot']),
   title: z.string().trim().max(200).optional(),
   clientEmails: emails.optional(),
-  welcomeNote: z.string().max(500).optional().describe('Optional note shown to guests at the top of the review'),
+  welcomeNote: z.string().max(500).optional().describe('Optional note shown to guests at the top of the review. Not stored when the project has welcome notes turned off in Sharing settings.'),
   privateComments: z.boolean().optional().describe('When true, each guest sees only their own comments; teammates can see all comments'),
   expiresAt, allowResponsiveViews,
   viewportWidth: z.number().int().min(320).max(3840).optional(),
@@ -26,6 +26,15 @@ export const updateClientReviewInput = z.object({
   reviewId, revoke: z.boolean().optional(), expiresAt, allowResponsiveViews,
 });
 export const setClientReviewRecipientsInput = z.object({ reviewId, emails });
+
+export const listClientReviewVersionsInput = z.object({ reviewId });
+export const readClientReviewVersionInput = z.object({ reviewId, versionId: z.string().uuid() });
+export const createClientReviewVersionInput = z.object({
+  reviewId,
+  requestId: z.string().uuid().describe('New UUID per capture; reuse for retries after a lost response'),
+  baseVersionId: z.string().uuid().nullable().describe('Current version ID from history; null only before the first saved version'),
+  name: z.string().trim().max(120).nullable().optional(),
+});
 
 /** Older APIs must not turn an unavailable review capability into an empty list. */
 export function clientReviewResult(result: { status: number; data: unknown }) {
@@ -69,4 +78,26 @@ export const setClientReviewRecipientsTool = {
   description: 'Replace a client review link’s COMPLETE client email list. Requires explicit intent to invite or remove these people. New addresses may receive an invitation and automatic day 3/7/10 reminders; retained addresses keep their history and are not invited again. Removed addresses stop reminders; an empty list removes all recipients but leaves the public link working. If invitationsEnabled is false, addresses are saved for later delivery. Read clients and invites for actual per-address state. Reminders stop after that address comments, marks done, unsubscribes, or the link expires/is revoked.',
   inputSchema: setClientReviewRecipientsInput,
   handler: ({ reviewId, ...body }: z.infer<typeof setClientReviewRecipientsInput>) => request(`/client-reviews/${reviewId}/recipients`, 'PUT', body),
+};
+
+export const listClientReviewVersionsTool = {
+  name: 'list_client_review_versions',
+  annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  description: 'Read saved versions and capture attempts for a client review you can access, including exact-version links, feedback counts and completed reviewers. Does not capture a page or mark anyone done.',
+  inputSchema: listClientReviewVersionsInput,
+  handler: ({ reviewId }: z.infer<typeof listClientReviewVersionsInput>) => request(`/client-reviews/${reviewId}/versions`),
+};
+export const getClientReviewVersionTool = {
+  name: 'get_client_review_version',
+  annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  description: 'Read one saved client review version with its original snapshot and version identity. Version IDs must belong to this review. Reading history never fetches today’s website.',
+  inputSchema: readClientReviewVersionInput,
+  handler: ({ reviewId, versionId }: z.infer<typeof readClientReviewVersionInput>) => request(`/client-reviews/${reviewId}/versions/${versionId}`),
+};
+export const createClientReviewVersionTool = {
+  name: 'create_client_review_version',
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  description: 'Capture and publish a new saved page beneath an existing client review link in a writable project. Supply the current baseVersionId and reuse requestId after a lost response. Returns a capture attempt; read history until ready or failed. Does not create invitations, restart reminders, copy feedback, resolve issues, or mark reviewers done. Finishing an initial saved page can fulfil invitations already requested for that link. Requires an explicit request to publish a new version.',
+  inputSchema: createClientReviewVersionInput,
+  handler: ({ reviewId, ...body }: z.infer<typeof createClientReviewVersionInput>) => request(`/client-reviews/${reviewId}/versions`, 'POST', body),
 };

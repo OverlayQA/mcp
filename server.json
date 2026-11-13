@@ -3,7 +3,7 @@
   "name": "com.overlayqa/mcp",
   "title": "OverlayQA",
   "description": "Run accessibility, contrast, and design token audits and file QA issues from your AI coding tool.",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "websiteUrl": "https://overlayqa.com/mcp",
   "repository": {
     "url": "https://github.com/OverlayQA/mcp",
@@ -22,7 +22,7 @@
     {
       "registryType": "npm",
       "identifier": "@overlayqa/mcp",
-      "version": "0.7.0",
+      "version": "0.8.0",
       "transport": {
         "type": "stdio"
       }

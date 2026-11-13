@@ -86,7 +86,7 @@ async function main(): Promise<void> {
   const server = new McpServer({
     name: 'overlayqa',
     version: PACKAGE_VERSION,
-  }, { instructions: 'run_auto_review and compare_visual start persistent reviews. Use get_review_result with the returned jobId until complete or failed, waiting between running results. After a lost start response, retry the same inputs and requestId. Do not start another review to retrieve a result. Public captures have no browser login session. These calls return findings without creating issues. Use create_review_issues with explicit finding indexes to file selected results. Scheduled run requests use run_scheduled_review then get_scheduled_review_result; retain the same requestId for retries. Export only to the explicitly chosen tracker destination and inspect partial results.' });
+  }, { instructions: 'Get project IDs from list_projects and client review IDs from list_client_reviews. run_auto_review and compare_visual start persistent reviews. Use get_review_result with the returned jobId until complete or failed, waiting between running results. After a lost start response, retry the same inputs and requestId. Do not start another review to retrieve a result. Public captures have no browser login session. These calls return findings without creating issues. Use create_review_issues with explicit finding indexes to file selected results. Scheduled run requests use run_scheduled_review then get_scheduled_review_result; retain the same requestId for retries. Export only to the explicitly chosen tracker destination and inspect partial results.' });
 
   // Which editor is on the other end (Claude Code, Cursor, Windsurf, ...) is
   // known only after the initialize handshake, so the HTTP client reads it

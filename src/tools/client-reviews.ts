@@ -2,8 +2,8 @@ import { z } from 'zod';
 import { mcpFetch } from '../client.js';
 import { toolError, toolResult } from './request.js';
 
-const projectId = z.string().uuid().describe('Project UUID from list_projects');
-const reviewId = z.string().uuid().describe('Client review UUID from list_client_reviews; not the public link token');
+const projectId = z.string().uuid().describe('Project UUID');
+const reviewId = z.string().uuid().describe('Client review UUID; not the public link token');
 const emails = z.array(z.string().max(320)).max(20)
   .describe('Complete client email list. Existing addresses keep their invitation and reminder history; omitted addresses are removed.');
 const expiresAt = z.string().datetime().optional().describe('Expiry as an ISO-8601 UTC instant');

@@ -8,6 +8,13 @@ import { getIssueTool } from '../src/tools/issue-context.js';
 const projectId = '00000000-0000-4000-8000-000000000001';
 const teammate = '00000000-0000-4000-8000-000000000002';
 
+test('issue readers and edits share the hosted identifier limit', () => {
+  for (const schema of [getIssueTool.inputSchema, UpdateIssueInput]) {
+    for (const issueId of ['OQ-12', projectId, 'A'.repeat(100)]) assert.equal(schema.safeParse({ issueId }).success, true);
+    for (const issueId of ['', 'A'.repeat(101)]) assert.equal(schema.safeParse({ issueId }).success, false);
+  }
+});
+
 test('issue edits do not need a status change and retain explicit unassignment and un-ignore', () => {
   const fields = { issueId: 'OQ-12', title: 'Updated title', description: 'Details', severity: 'high', type: 'general', assigneeId: null, ignored: false };
   const parsed = UpdateIssueInput.safeParse(fields);

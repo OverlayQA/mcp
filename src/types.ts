@@ -82,7 +82,7 @@ const status = z.enum(['open', 'in-progress', 'resolved', 'verified', 'closed'])
 const severity = z.enum(['critical', 'high', 'medium', 'low']);
 const issueType = CreateIssueInput.shape.type.unwrap();
 const oneOrMany = <T extends z.ZodTypeAny>(value: T) => z.union([value, z.array(value).min(1)]);
-export const issueIdentifier = z.string().min(1).describe('Issue UUID or display id such as OQ-12');
+export const issueIdentifier = z.string().min(1).max(100).describe('Issue UUID or display id such as OQ-12');
 
 export const ListIssuesInput = z.object({
   projectId: z.string().uuid().describe('Project to list issues from'),

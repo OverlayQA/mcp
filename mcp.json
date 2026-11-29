@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "overlayqa": {
+      "url": "https://api.overlayqa.com/mcp"
+    }
+  }
+}

@@ -67,7 +67,7 @@
     "type": "git",
     "url": "git+https://github.com/OverlayQA/mcp.git"
   },
-  "homepage": "https://overlayqa.com",
+  "homepage": "https://overlayqa.com/?utm_source=npm&utm_medium=referral&utm_campaign=mcp_client",
   "bugs": {
     "url": "https://github.com/OverlayQA/mcp/issues"
   }

@@ -123,7 +123,7 @@ Every tool also accepts an optional `context` argument: one sentence on why the 
 | **14-day trial** | 30 / day | yes |
 | **Paid** | 10-30 / day by plan, unlimited on Pro | yes, with export to Linear / Jira / Asana / Notion |
 
-See [overlayqa.com/pricing](https://overlayqa.com/pricing).
+See [overlayqa.com/pricing](https://overlayqa.com/pricing/?utm_source=mcp_readme&utm_medium=referral&utm_campaign=mcp_client).
 
 ## FAQ
 
@@ -143,11 +143,11 @@ The MCP server is one way into OverlayQA. The **[Chrome extension](https://chrom
 
 ## Links
 
-- Website: [overlayqa.com](https://overlayqa.com)
+- Website: [overlayqa.com](https://overlayqa.com/?utm_source=mcp_readme&utm_medium=referral&utm_campaign=mcp_client)
 - Chrome extension: [Chrome Web Store](https://chromewebstore.google.com/detail/overlayqa/pbnjikbncbjaaimelhlkfihgdkocmmei)
-- Free accessibility checker (no account): [overlayqa.com/accessibility-checker](https://overlayqa.com/accessibility-checker/)
-- Free color-contrast checker (no account): [overlayqa.com/color-contrast-checker](https://overlayqa.com/color-contrast-checker/)
-- Pricing: [overlayqa.com/pricing](https://overlayqa.com/pricing)
+- Free accessibility checker (no account): [overlayqa.com/accessibility-checker](https://overlayqa.com/accessibility-checker/?utm_source=mcp_readme&utm_medium=referral&utm_campaign=mcp_client)
+- Free color-contrast checker (no account): [overlayqa.com/color-contrast-checker](https://overlayqa.com/color-contrast-checker/?utm_source=mcp_readme&utm_medium=referral&utm_campaign=mcp_client)
+- Pricing: [overlayqa.com/pricing](https://overlayqa.com/pricing/?utm_source=mcp_readme&utm_medium=referral&utm_campaign=mcp_client)
 - Model Context Protocol: [modelcontextprotocol.io](https://modelcontextprotocol.io)
 
 ## License

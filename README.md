@@ -6,17 +6,46 @@
 [![license](https://img.shields.io/npm/l/@overlayqa/mcp?color=3468F8)](https://www.npmjs.com/package/@overlayqa/mcp)
 [![MCP](https://img.shields.io/badge/MCP-compatible-3468F8)](https://modelcontextprotocol.io)
 
-**OverlayQA MCP is a Model Context Protocol server that gives your AI coding agent accessibility and design-QA superpowers.** Ask Claude Code, Cursor, or Windsurf to audit any URL for WCAG and color-contrast issues, then read, assign, discuss, tag and resolve issues in your OverlayQA projects without leaving your editor.
+**Run Auto Review, compare a live page against Figma, and verify deployed fixes from your coding agent.** OverlayQA connects screenshot and issue evidence to the same projects your team uses in the dashboard and Chrome extension. It works with Cursor, Claude Code, Windsurf and other MCP clients.
 
 ```
-You:   Scan staging.acme.com for accessibility issues, then open issues for the criticals.
-Agent: scan_accessibility → 7 violations (2 critical, 3 high), score 71/100.
-       scan_and_create_issues → created 2 issues in "Acme Web":
-       - Buttons missing accessible names (WCAG 4.1.2): critical
-       - Insufficient text contrast on .cta (WCAG 1.4.3): high
-You:   List the open criticals.
-Agent: list_issues(status=open, severity=critical) → 2 issues.
+You:   Run Auto Review on our public staging page in Acme Web.
+Agent: list_projects → run_auto_review → get_review_result
+       Reports the findings and screenshot evidence.
+You:   File the critical findings.
+Agent: create_review_issues
+       Files the selected saved findings without another scan.
 ```
+
+The sequence above is an illustrative workflow, not a recorded scan result.
+
+## Cursor plugin
+
+This repository includes a Cursor plugin: [manifest](.cursor-plugin/plugin.json), [hosted MCP configuration](mcp.json), and the [OverlayQA skill](skills/overlayqa/SKILL.md). The plugin adds guidance for Auto Review, Figma comparison, evidence-preserving issue filing and fix verification. Marketplace availability depends on Cursor's review; a repository or submission alone is not a live listing.
+
+When the plugin is available in Cursor's Marketplace, install **OverlayQA**, connect your OverlayQA account, choose a workspace and allow access. The plugin uses the hosted OAuth endpoint below; no Node.js install or API key is needed. Keep one OverlayQA connection active to avoid duplicate tool sets if you already installed the standalone MCP server. The standalone install links below add the MCP server only, not the skill.
+
+Until marketplace approval, use this hosted MCP configuration in Cursor's `~/.cursor/mcp.json` (merge it with your existing servers), and add the [OverlayQA skill folder](skills/overlayqa/) to your project's `.cursor/skills/` if you want its workflow guidance:
+
+```json
+{
+  "mcpServers": {
+    "overlayqa": { "url": "https://api.overlayqa.com/mcp" }
+  }
+}
+```
+
+Try these requests with your own project, public URL, Figma frame or issue ID:
+
+- “Run Auto Review on this page in our Website project and show the findings before filing issues.”
+- “Compare this page with this Figma frame and show the differences with screenshots.”
+- “Read OQ-12 and verify whether its deployed fix passes. Keep its status unchanged.”
+
+Reviews consume your plan's scan allowance. Verification uses a separate verification allowance and requires an eligible resolved issue with original screenshot evidence; an inconclusive result is not a pass. Pages behind sign-in or on localhost require the browser extension. The plugin is free; an OverlayQA account and the underlying service's permissions and plan limits still apply.
+
+[MCP setup](https://overlayqa.com/docs/mcp-server/?utm_source=cursor&utm_medium=marketplace&utm_campaign=cursor_plugin) · [Auto Review](https://overlayqa.com/docs/auto-review/?utm_source=cursor&utm_medium=marketplace&utm_campaign=cursor_plugin) · [Figma comparison](https://overlayqa.com/docs/visual-comparison/?utm_source=cursor&utm_medium=marketplace&utm_campaign=cursor_plugin) · [Verify Fix](https://overlayqa.com/docs/verify-fix/?utm_source=cursor&utm_medium=marketplace&utm_campaign=cursor_plugin) · [Pricing](https://overlayqa.com/pricing/?utm_source=cursor&utm_medium=marketplace&utm_campaign=cursor_plugin) · [Privacy](https://overlayqa.com/privacy/?utm_source=cursor&utm_medium=marketplace&utm_campaign=cursor_plugin) · [Terms](https://overlayqa.com/terms/?utm_source=cursor&utm_medium=marketplace&utm_campaign=cursor_plugin) · Support: hello@overlayqa.com
+
+Maintainers: `npm test` checks plugin discovery, credential-free connection configuration, attribution links, and the skill's example calls against the actual MCP tool schemas. Recheck the deployed catalog before changing capability claims. Plugin metadata has its own version; it does not publish a new npm client.
 
 ## Install
 
@@ -36,7 +65,7 @@ Or add it to your editor's MCP config manually:
 }
 ```
 
-Any MCP-compatible client works the same way. On first run a browser tab opens to connect your OverlayQA account (free, no card): pick the workspace, allow access, and the connection lasts 30 days. Credentials cache at `~/.overlayqa/auth.json`; the access token is short-lived and refreshes in the background. Disconnect an editor at any time from Connected AI apps in the dashboard (app.overlayqa.com/mcp/connect).
+For this standalone npm client, Node.js is required. On first run a browser tab opens to connect your OverlayQA account (no card): pick the workspace, allow access, and the connection lasts 30 days. Credentials cache at `~/.overlayqa/auth.json`; the access token is short-lived and refreshes in the background. Disconnect an editor at any time from Connected AI apps in the dashboard (app.overlayqa.com/mcp/connect). The Cursor plugin uses the hosted connection described above, with credentials managed by Cursor.
 
 ## Tools
 
@@ -90,7 +119,7 @@ Every tool also accepts an optional `context` argument: one sentence on why the 
 
 | | Scans | Create issues & projects |
 |---|---|---|
-| **Free** | 3 / day, forever | no |
+| **Without an active plan** | 3 / day | no |
 | **14-day trial** | 30 / day | yes |
 | **Paid** | 10-30 / day by plan, unlimited on Pro | yes, with export to Linear / Jira / Asana / Notion |
 
@@ -98,13 +127,13 @@ See [overlayqa.com/pricing](https://overlayqa.com/pricing).
 
 ## FAQ
 
-**Which editors does it work with?** Claude Code, Cursor, Windsurf, and any MCP-compatible client (it speaks standard stdio MCP).
+**Which editors does it work with?** Claude Code, Cursor, Windsurf, and other MCP-compatible clients. The Cursor plugin uses hosted HTTP MCP; the standalone npm client uses stdio MCP.
 
-**Is it free?** Yes to start: 3 accessibility/contrast scans per day with no card. A 14-day trial raises that to 30 scans per day and unlocks issue and project creation. After that, creating issues and projects needs a paid plan (Pro has unlimited scans).
+**Is it free?** The MCP client and Cursor plugin are free. An OverlayQA account without an active plan can run 3 accessibility/contrast scans per day, with no card. OverlayQA has no free subscription plan. A 14-day trial raises that to 30 scans per day and unlocks issue and project creation. After that, creating issues and projects needs a paid plan (Pro has unlimited scans).
 
 **What does it actually scan?** Any public URL. Accessibility uses axe-core mapped to WCAG success criteria; contrast checks foreground/background ratios and returns the failing element pairs.
 
-**Do I need an account?** Yes, a free OverlayQA account. On first run a browser tab opens to connect it; the connection lasts 30 days and can be disconnected from the dashboard at any time.
+**Do I need an account?** Yes, an OverlayQA account. Connect it through the browser, choose a workspace and allow access. The connection can be disconnected from the dashboard at any time.
 
 **Does it work with the OverlayQA Chrome extension?** Yes. The MCP server and the extension share the same projects and issues, so anything you file from your editor shows up in the extension and the dashboard, and vice versa.
 

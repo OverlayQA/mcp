@@ -16,9 +16,5 @@
     "visual-comparison",
     "fix-verification"
   ],
-  "homepage": "https://overlayqa.com/mcp/?utm_source=github_copilot&utm_medium=marketplace&utm_campaign=copilot_plugin",
-  "skills": [
-    "./skills/overlayqa"
-  ],
-  "mcpServers": "./.mcp.json"
+  "homepage": "https://overlayqa.com/mcp/?utm_source=github_copilot&utm_medium=marketplace&utm_campaign=copilot_plugin"
 }

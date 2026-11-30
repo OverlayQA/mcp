@@ -1,0 +1,21 @@
+{
+  "name": "overlayqa",
+  "version": "1.0.0",
+  "description": "Run Auto Review, compare live pages with Figma, and verify fixes with OverlayQA's screenshot and issue evidence.",
+  "author": {
+    "name": "OverlayQA",
+    "email": "hello@overlayqa.com"
+  },
+  "repository": "https://github.com/OverlayQA/mcp",
+  "license": "MIT",
+  "keywords": [
+    "qa",
+    "design-qa",
+    "accessibility",
+    "figma",
+    "visual-comparison",
+    "fix-verification"
+  ],
+  "homepage": "https://overlayqa.com/mcp/?utm_source=claude&utm_medium=marketplace&utm_campaign=claude_plugin",
+  "privacyPolicyUrl": "https://overlayqa.com/privacy/"
+}

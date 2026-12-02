@@ -4,6 +4,7 @@ import { CreateIssueInput, ListIssuesInput, UpdateIssueInput } from '../src/type
 import { buildUpdateIssueRequest } from '../src/tools/update-issue.js';
 import { listIssuesTool, listIssuesResult } from '../src/tools/list-issues.js';
 import { getIssueTool } from '../src/tools/issue-context.js';
+import { listLabelsPath } from '../src/tools/labels.js';
 
 const projectId = '00000000-0000-4000-8000-000000000001';
 const teammate = '00000000-0000-4000-8000-000000000002';
@@ -97,4 +98,11 @@ test('descriptions tell an agent how to find unanswered issues and where the com
   assert.match(listIssuesTool.description, /lastCommentBy/);
   assert.match(getIssueTool.description, /comments/i);
   assert.doesNotMatch(getIssueTool.description, /Use list_comments for the discussion/);
+});
+
+test('list_labels omits issueId from the query string when undefined instead of sending issueId=undefined', () => {
+  assert.equal(listLabelsPath({ projectId }), `/labels?projectId=${projectId}`);
+  assert.equal(listLabelsPath({ projectId, issueId: undefined }), `/labels?projectId=${projectId}`);
+  const issueId = '00000000-0000-4000-8000-000000000003';
+  assert.equal(listLabelsPath({ projectId, issueId }), `/labels?projectId=${projectId}&issueId=${issueId}`);
 });

@@ -10,12 +10,19 @@ async function request(path: string, method = 'GET', body?: unknown) {
     ...(result.status < 200 || result.status >= 300 ? { isError: true } : {}) };
 }
 
+export function listLabelsPath(input: { projectId: string; issueId?: string }): string {
+  const params = new URLSearchParams(
+    input.issueId ? { projectId: input.projectId, issueId: input.issueId } : { projectId: input.projectId },
+  );
+  return `/labels?${params}`;
+}
+
 export const listLabelsTool = {
   name: 'list_labels',
   annotations: { title: 'List tags' },
   description: 'List the workspace tag library and your write/manage permissions. Optionally include an issue UUID to see its assigned tags.',
   inputSchema: z.object({ projectId, issueId: z.string().uuid().optional() }),
-  handler: (input: { projectId: string; issueId?: string }) => request(`/labels?${new URLSearchParams(input)}`),
+  handler: (input: { projectId: string; issueId?: string }) => request(listLabelsPath(input)),
 };
 export const createLabelTool = {
   name: 'create_label',

@@ -22,6 +22,11 @@ test('claude-plugin/ has the manifest, the hosted server and no install step', (
   assert.equal(plugin.license, 'MIT');
   assert.equal(plugin.repository, 'https://github.com/OverlayQA/mcp');
   assert.equal(new URL(plugin.homepage).search, `?${CLAUDE_UTM}`);
+  // The portal takes the listing icon only once, on first save, so it must be right before then.
+  const icon = readFileSync(new URL('claude-plugin/.claude-plugin/icon.png', root));
+  const [width, height] = [icon.readUInt32BE(16), icon.readUInt32BE(20)];
+  assert.equal(icon.toString('latin1', 1, 4), 'PNG');
+  assert(width === height && width >= 512 && width <= 2048, `icon is ${width}x${height}`);
   assert.deepEqual(JSON.parse(read('claude-plugin/.mcp.json')), {
     mcpServers: { overlayqa: { type: 'http', url: 'https://api.overlayqa.com/mcp' } },
   });

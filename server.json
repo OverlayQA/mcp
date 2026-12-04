@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.overlayqa/mcp",
   "title": "OverlayQA",
-  "description": "Run accessibility, contrast, and design token audits and file QA issues from your AI coding tool.",
+  "description": "Design QA and UI bug tracking MCP: run Auto Review, WCAG, Figma diffs, and file issues.",
   "version": "0.8.1",
   "websiteUrl": "https://overlayqa.com/mcp/?utm_source=mcp_registry&utm_medium=referral&utm_campaign=mcp_client",
   "repository": {

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds overlayqa-mcp-<version>.mcpb for Smithery and other MCPB hosts.
+// Builds overlayqa-mcp-<version>.mcpb for MCPB hosts.
 // The manifest's version is stamped from package.json here so the two can never drift.
 import { execSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -24,11 +24,8 @@ for (const f of ['dist', 'package.json', 'package-lock.json', 'README.md', 'LICE
   cpSync(join(root, f), join(stage, f), { recursive: true });
 }
 // Tools are read through the built server's actual discovery protocol.
-// The MCPB manifest only allows {name, description}; Smithery also needs inputSchema,
-// so the full list goes to build/smithery-tools.json for scripts/publish-smithery.mjs.
 const tools = await readToolCatalog(root);
 console.log(`[pack-mcpb] ${tools.length} tools: ${tools.map((t) => t.name).join(', ')}`);
-writeFileSync(join(root, 'build', 'smithery-tools.json'), JSON.stringify(tools, null, 2));
 const manifestTools = tools.map(({ name, description }) => ({ name, description }));
 writeFileSync(join(stage, 'manifest.json'), JSON.stringify({ ...manifest, version: pkg.version, tools: manifestTools }, null, 2));
 run('npm ci --omit=dev --ignore-scripts --no-audit --no-fund', stage);

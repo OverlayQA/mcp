@@ -150,6 +150,10 @@ The MCP server is one way into OverlayQA. The **[Chrome extension](https://chrom
 - Pricing: [overlayqa.com/pricing](https://overlayqa.com/pricing/?utm_source=mcp_readme&utm_medium=referral&utm_campaign=mcp_client)
 - Model Context Protocol: [modelcontextprotocol.io](https://modelcontextprotocol.io)
 
+## Testing
+
+This project is tested with BrowserStack.
+
 ## License
 
 MIT

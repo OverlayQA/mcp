@@ -28,6 +28,11 @@ const reviewIdentity = {
 };
 export const RunAutoReviewInput = z.object({
   ...reviewIdentity,
+  url: z
+    .string()
+    .url()
+    .max(2000)
+    .describe('Public page URL, or a signed-in staging or localhost URL currently connected via Connect this tab in the OverlayQA Chrome extension'),
   viewport: z.object({ width: z.number(), height: z.number() }).default({ width: 1280, height: 800 }).describe('Browser viewport in CSS pixels'),
   breakpointLabel: z.string().max(40).optional().describe('Optional label, such as Desktop or Mobile'),
 });

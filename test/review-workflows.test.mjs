@@ -29,3 +29,20 @@ test('failed review results are errors and HTTP refusals retain the cause', asyn
   const failed = await f.client.callTool({ name: 'get_review_result', arguments: { jobId: id } });
   assert.equal(failed.isError, true); assert.equal(payload(failed).error, 'Page could not be captured');
 });
+
+test('run_auto_review advertises signed-in and localhost connected tab support and dispatches localhost URLs', async t => {
+  const f = await startFixture(t, (_req, res) => json(res, 202, { jobId: id, status: 'running', executionMode: 'extension-tab' }));
+  const { tools } = await f.client.listTools();
+  const autoTool = tools.find(tool => tool.name === 'run_auto_review');
+  assert.ok(autoTool, 'run_auto_review tool is advertised');
+  assert.match(autoTool.description, /Connect this tab/i);
+  assert.doesNotMatch(autoTool.description, /Login-required pages need the browser extension\./);
+  assert.doesNotMatch(autoTool.description, /\u2014/);
+  const result = await f.client.callTool({
+    name: 'run_auto_review',
+    arguments: { projectId: id, requestId: id, url: 'http://localhost:3000/dashboard' },
+  });
+  assert.notEqual(result.isError, true);
+  assert.equal(payload(result).executionMode, 'extension-tab');
+  assert.equal(f.requests.at(-1).body.url, 'http://localhost:3000/dashboard');
+});

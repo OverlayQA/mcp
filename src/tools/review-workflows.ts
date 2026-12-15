@@ -5,7 +5,7 @@ import { request, toolResult } from './request.js';
 
 export const runAutoReviewTool = {
   name: 'run_auto_review',
-  description: 'Start Auto Review of a public page in a readable project. Uses your scan allowance and the project’s review settings, ignored findings and already-filed issues. Returns a persistent job ID; results include findings, scores, AI status and screenshot evidence. Does not create issues. Login-required pages need the browser extension.',
+  description: 'Start Auto Review of a public page, or a signed-in staging or localhost tab connected via Connect this tab in the OverlayQA Chrome extension Workflows tab, in a readable project. Uses your scan allowance and the project’s review settings, ignored findings and already-filed issues. Returns a persistent job ID; results include findings, scores, AI status and screenshot evidence. Does not create issues.',
   inputSchema: RunAutoReviewInput,
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
   handler: (input: z.infer<typeof RunAutoReviewInput>) => request('/scan/auto-review', 'POST', input),

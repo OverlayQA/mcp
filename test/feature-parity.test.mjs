@@ -10,6 +10,14 @@ test('issues can use the product title fallback without losing their saved analy
     assert.notEqual((await f.client.callTool({ name: 'create_issue', arguments: args })).isError, true);
     assert.deepEqual(f.requests.at(-1).body, args);
   }
+  const withShot = {
+    projectId: id,
+    title: 'Header overlap',
+    pageUrl: 'http://localhost:3000/pricing',
+    screenshotDataUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYPgPAAEDAQAIicLsAAAAAElFTkSuQmCC',
+  };
+  assert.notEqual((await f.client.callTool({ name: 'create_issue', arguments: withShot })).isError, true);
+  assert.deepEqual(f.requests.at(-1).body, withShot);
   const result = await f.client.callTool({ name: 'get_issue', arguments: { issueId: id } });
   assert.deepEqual(payload(result).issue, issue);
   assert.notEqual((await f.client.callTool({ name: 'update_issue', arguments: { issueId: id, title: '' } })).isError, true);

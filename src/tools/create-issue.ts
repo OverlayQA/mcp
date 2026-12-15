@@ -10,7 +10,7 @@ interface ToolResponse {
 export const createIssueTool = {
   name: 'create_issue',
   description:
-    'Create an issue in an OverlayQA project. Title is optional; severity, type, and description default to medium / general / empty. Assignee defaults to you; pass null for Unassigned. This does not capture a screenshot or scan a page.',
+    'Create an issue in an OverlayQA project. Title is optional; severity, type, and description default to medium / general / empty. Assignee defaults to you; pass null for Unassigned. Optionally attach an existing PNG, JPEG, WebP or GIF screenshot (screenshotDataUrl, up to 10 MiB) and pageUrl; this does not capture a live screenshot or scan a page.',
   inputSchema: CreateIssueInput,
   async handler(input: {
     projectId: string;
@@ -19,6 +19,8 @@ export const createIssueTool = {
     type?: string;
     description?: string;
     assigneeId?: string | null;
+    pageUrl?: string;
+    screenshotDataUrl?: string;
   }): Promise<ToolResponse> {
     const { status, data } = await mcpFetch('/issues', {
       method: 'POST',

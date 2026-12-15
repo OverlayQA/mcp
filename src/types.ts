@@ -63,6 +63,18 @@ export const ScanAndCreateIssuesInput = z.object({
     .describe('Minimum severity to create issues for (default: medium)'),
 });
 
+const MAX_ISSUE_SCREENSHOT_DATA_URL_CHARS = Math.ceil((10 * 1024 * 1024 * 4) / 3) + 100;
+const ISSUE_SCREENSHOT_DATA_URL_RE = /^data:image\/(?:png|jpeg|webp|gif);base64,.+$/is;
+
+function isSafeHttpUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    return (parsed.protocol === 'http:' || parsed.protocol === 'https:') && !parsed.username && !parsed.password;
+  } catch {
+    return false;
+  }
+}
+
 export const CreateIssueInput = z.object({
   projectId: z.string().uuid().describe('Project to create the issue in'),
   title: z.string().max(200).optional().describe('Optional issue title. Empty or placeholder titles use the issue context.'),
@@ -76,6 +88,19 @@ export const CreateIssueInput = z.object({
     .describe('Issue type (default: general)'),
   description: z.string().optional().describe('Issue description'),
   assigneeId: z.string().uuid().nullable().optional().describe('Teammate userId from list_project_members; null means Unassigned; omitted assigns to you'),
+  pageUrl: z
+    .string()
+    .max(2000)
+    .refine(isSafeHttpUrl, 'Must be an http or https URL without embedded credentials')
+    .optional()
+    .describe('Optional HTTP or HTTPS page URL where the issue was observed (public, staging, or localhost). Stored as context; not fetched.'),
+  screenshotDataUrl: z
+    .string()
+    .min(1)
+    .max(MAX_ISSUE_SCREENSHOT_DATA_URL_CHARS)
+    .refine((value) => ISSUE_SCREENSHOT_DATA_URL_RE.test(value), 'Must be a data:image/* base64 URL (png, jpeg, webp, or gif)')
+    .optional()
+    .describe('Optional PNG, JPEG, WebP or GIF data URL (up to 10 MiB before base64 encoding) to attach as the issue screenshot.'),
 });
 
 const status = z.enum(['open', 'in-progress', 'resolved', 'verified', 'closed']);

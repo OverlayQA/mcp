@@ -82,7 +82,7 @@ The 0.8.0 client exposes 45 tools, listed below. Server rollout settings and you
 | Tool | What it does |
 |------|-------------|
 | `scan_and_create_issues` | Scan a URL and auto-create an issue for every violation above a severity threshold. |
-| `create_issue` | File a QA issue with optional title, severity, type, description and assignee. An omitted title uses the issue context. |
+| `create_issue` | File a QA issue with optional title, severity, type, description, assignee, `pageUrl`, and base64 screenshot (`screenshotDataUrl`, up to 10 MiB). An omitted title uses the issue context. |
 | `list_issues` | Page through issues filtered by status, severity, type, tags, assignee, creator, page, creation time, or active/finished/ignored state. Each issue says who filed it and whether it still needs a reply. |
 | `update_issue` | Edit supplied issue fields, assignment, ignored state or status. Takes a UUID or display id such as OQ-12. |
 | `create_project` | Create a project for a site URL. |
@@ -174,7 +174,7 @@ Local verification can set `OVERLAYQA_API_BASE` and an isolated `OVERLAYQA_AUTH_
 | `get_issue` | Read description, ownership, tags, ignored state, screenshots, captured element/CSS, viewport evidence, comments, saved AI analysis and the latest verification. Reading saved analysis does not run AI. |
 | `list_issues` | Filter by one or more statuses, severities or types; tags; assignee (`me`, `unassigned`, or user ID); creator; and active/finished/ignored state. Follow `hasMore` with the next `page`. |
 | `list_project_members` | Find teammate user IDs for assignment and mentions in a readable project's workspace. |
-| `create_issue` | Choose an assignee, use `null` for Unassigned, or omit to assign to yourself. Default type is General. |
+| `create_issue` | Choose an assignee, use `null` for Unassigned, or omit to assign to yourself. Optionally attach an existing screenshot (`screenshotDataUrl`) and `pageUrl`. Default type is General. |
 | `update_issue` | Change any supplied title, description, severity, type, status, assignee or ignored flag. Omitted fields remain unchanged. Ignoring never resolves an issue. Setting verified records a status; it does not run a scan. |
 | `move_issue` | Move by stable issue UUID into another writable project in the same workspace; retain comments and evidence. Read the returned display ID afterward. |
 | `list_comments` | Read the discussion, audience, mentions and attachment metadata. |

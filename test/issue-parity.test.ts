@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CreateIssueInput, ListIssuesInput, UpdateIssueInput } from '../src/types.js';
+import { createIssueTool } from '../src/tools/create-issue.js';
 import { buildUpdateIssueRequest } from '../src/tools/update-issue.js';
 import { listIssuesTool, listIssuesResult } from '../src/tools/list-issues.js';
 import { getIssueTool } from '../src/tools/issue-context.js';
@@ -31,6 +32,19 @@ test('creation retains an explicit assignee or Unassigned', () => {
     const parsed = CreateIssueInput.parse({ projectId, title: 'Capture', assigneeId });
     assert.equal((parsed as Record<string, unknown>).assigneeId, assigneeId);
   }
+});
+
+test('creation accepts optional screenshotDataUrl and pageUrl and rejects unsafe values', () => {
+  const screenshotDataUrl = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYPgPAAEDAQAIicLsAAAAAElFTkSuQmCC';
+  const pageUrl = 'http://localhost:3000/checkout';
+  const parsed = CreateIssueInput.parse({ projectId, title: 'Checkout misaligned', pageUrl, screenshotDataUrl }) as Record<string, unknown>;
+  assert.equal(parsed.screenshotDataUrl, screenshotDataUrl);
+  assert.equal(parsed.pageUrl, pageUrl);
+  assert.equal(CreateIssueInput.safeParse({ projectId, screenshotDataUrl: 'https://evil.example/a.png' }).success, false);
+  assert.equal(CreateIssueInput.safeParse({ projectId, screenshotDataUrl: 'data:image/svg+xml;base64,PHN2Zy8+' }).success, false);
+  assert.equal(CreateIssueInput.safeParse({ projectId, pageUrl: 'javascript:alert(1)' }).success, false);
+  assert.equal(CreateIssueInput.safeParse({ projectId, pageUrl: 'https://user:pass@staging.example/' }).success, false);
+  assert.match(createIssueTool.description, /screenshotDataUrl|screenshot/i);
 });
 
 test('list schema retains filters and pagination instead of silently dropping them', () => {

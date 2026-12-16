@@ -1,6 +1,6 @@
 {
   "name": "@overlayqa/mcp",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "mcpName": "com.overlayqa/mcp",
   "description": "Design QA and UI bug tracking MCP server: run Auto Review, WCAG audits, Figma visual comparison, and fix verification from Claude Code, Cursor, or Windsurf.",
   "type": "module",

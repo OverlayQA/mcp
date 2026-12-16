@@ -3,7 +3,7 @@
   "name": "com.overlayqa/mcp",
   "title": "OverlayQA",
   "description": "Design QA and UI bug tracking MCP: run Auto Review, WCAG, Figma diffs, and file issues.",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "websiteUrl": "https://overlayqa.com/mcp/?utm_source=mcp_registry&utm_medium=referral&utm_campaign=mcp_client",
   "repository": {
     "url": "https://github.com/OverlayQA/mcp",
@@ -22,7 +22,7 @@
     {
       "registryType": "npm",
       "identifier": "@overlayqa/mcp",
-      "version": "0.8.1",
+      "version": "0.8.2",
       "transport": {
         "type": "stdio"
       }

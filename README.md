@@ -69,7 +69,7 @@ For this standalone npm client, Node.js is required. On first run a browser tab 
 
 ## Tools
 
-The 0.8.1 client exposes 45 tools, listed below. Server rollout settings and your permissions determine which operations are available.
+The 0.8.2 client exposes 45 tools, listed below. Server rollout settings and your permissions determine which operations are available.
 
 **Audit**
 | Tool | What it does |
@@ -201,7 +201,7 @@ MCP_PARITY_API=http://127.0.0.1:3241 MCP_SERVER_ENV=/path/to/server/.env npm run
 MCP_PARITY_API=https://api.overlayqa.com npm run test:issues-live
 ```
 
-Release order: deploy and verify the matching server endpoints, then publish npm 0.8.1 and update the MCP registry. A local build or version bump is not a publication.
+Release order: deploy and verify the matching server endpoints, then publish npm 0.8.2 and update the MCP registry. A local build or version bump is not a publication.
 
 ### Verify a deployed fix
 

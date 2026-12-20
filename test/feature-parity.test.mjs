@@ -89,6 +89,20 @@ test('a full-budget upload and multipart download keep the default MCP connectio
   assert((await f.client.listTools()).tools.length > 0);
 });
 
+test('create_issue schema advertises server-side public pageUrl viewport screenshot capture', async t => {
+  const f = await startFixture(t, (_req, res) => json(res, 201, { issue: { id } }));
+  const { tools } = await f.client.listTools();
+  const createTool = tools.find(tool => tool.name === 'create_issue');
+  assert.ok(createTool, 'create_issue tool is advertised');
+  assert.match(createTool.description, /best-effort headless viewport capture/i);
+  assert.doesNotMatch(createTool.description, /does not capture a live screenshot/i);
+  assert.doesNotMatch(createTool.description, /\u2014/);
+  const pageUrlDesc = createTool.inputSchema?.properties?.pageUrl?.description ?? '';
+  assert.match(pageUrlDesc, /viewport screenshot capture/i);
+  assert.doesNotMatch(pageUrlDesc, /Stored as context; not fetched\./i);
+  assert.doesNotMatch(pageUrlDesc, /\u2014/);
+});
+
 test('an older API cannot send an oversized download or repeat its first part as a later part', async t => {
   const f = await startFixture(t, (_req, res) => json(res, 200, { data: { base64: Buffer.alloc(3 * 1024 * 1024).toString('base64') } }));
   for (const offset of [0, 2 * 1024 * 1024]) {

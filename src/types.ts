@@ -98,7 +98,7 @@ export const CreateIssueInput = z.object({
     .max(2000)
     .refine(isSafeHttpUrl, 'Must be an http or https URL without embedded credentials')
     .optional()
-    .describe('Optional HTTP or HTTPS page URL where the issue was observed (public, staging, or localhost). Stored as context; not fetched.'),
+    .describe('Optional HTTP or HTTPS page URL where the issue was observed (public, staging, or localhost). When screenshotDataUrl is omitted on a publicly reachable URL, the server attempts a best-effort viewport screenshot capture; private or localhost URLs are stored as context only.'),
   screenshotDataUrl: z
     .string()
     .min(1)

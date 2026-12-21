@@ -162,7 +162,7 @@ MIT
 
 The product calls these tags. Tool names and fields containing `label` keep their existing identifiers for compatibility.
 
-Use `list_labels` with a project UUID to see that workspace's tags and your permissions. `create_label` creates a reusable tag; `set_issue_label` applies or removes it from one issue without changing its other tags or text. Workspace owners and admins can use `rename_label` and `delete_label`; deletion removes the tag's assignments, not its issues. `list_issues` accepts `labelIds` (match any), including `unlabeled`. Shared reports preserve the names present when shared.
+Use `list_labels` with a project UUID to see that workspace's tags and your permissions. `create_label` creates a reusable tag; `set_issue_label` applies or removes it from one issue without changing its other tags or text. Workspace owners and admins can use `rename_label` and `delete_label`; deletion removes the tag's assignments, not its issues. `list_issues` accepts `labelIds` (match any), including `unlabeled`.
 
 Local verification can set `OVERLAYQA_API_BASE` and an isolated `OVERLAYQA_AUTH_FILE`; neither changes the default production endpoint or normal saved login.
 

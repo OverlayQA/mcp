@@ -34,7 +34,7 @@ export const createLabelTool = {
 export const renameLabelTool = {
   name: 'rename_label',
   annotations: { title: 'Rename tag' },
-  description: 'Rename a tag throughout its workspace. Requires workspace owner or admin permission. Assignments are preserved; existing shared reports keep their original names.',
+  description: 'Rename a tag throughout its workspace. Requires workspace owner or admin permission. Assignments are preserved.',
   inputSchema: z.object({ projectId, labelId, name }),
   handler: (input: { projectId: string; labelId: string; name: string }) => request(`/labels/${input.labelId}`, 'PATCH', { projectId: input.projectId, name: input.name }),
 };

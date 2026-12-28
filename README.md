@@ -5,6 +5,8 @@
 [![npm](https://img.shields.io/npm/v/@overlayqa/mcp?color=3468F8&label=npm)](https://www.npmjs.com/package/@overlayqa/mcp)
 [![license](https://img.shields.io/npm/l/@overlayqa/mcp?color=3468F8)](https://www.npmjs.com/package/@overlayqa/mcp)
 [![MCP](https://img.shields.io/badge/MCP-compatible-3468F8)](https://modelcontextprotocol.io)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-overlayqa-mcp-b3a0c4f9/badge.svg)](https://www.tensorblock.co/mcp/servers/github-overlayqa-mcp-b3a0c4f9)
+
 
 **Run Auto Review, compare a live page against Figma, and verify deployed fixes from your coding agent.** OverlayQA connects screenshot and issue evidence to the same projects your team uses in the dashboard and Chrome extension. It works with Cursor, Claude Code, Windsurf and other MCP clients.
 
